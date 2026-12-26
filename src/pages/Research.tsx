@@ -277,17 +277,6 @@ export default function Research() {
               </ul>
             </div>
           </div>
-
-          <hr className="divider divider-tight" />
-
-          {/* --- Work-in-progress closer --- */}
-          <div>
-            <div className="detail-h3">Next steps: work in progress!</div>
-            <p className="detail-lede">
-              Right now, I'm working on optimizing the individual methods above. Afterwards, the goal is to
-              tie all of the methods together to create one complete pipeline! We hope to publish our work in the near future, around the end of 2026.
-            </p>
-          </div>
         </section>
 
         <hr className="divider" />

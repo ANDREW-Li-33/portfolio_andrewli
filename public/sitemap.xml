@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://andrew.info/</loc>
+    <loc>https://andrewli.info/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://andrew.info/about</loc>
+    <loc>https://andrewli.info/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://andrew.info/projects</loc>
+    <loc>https://andrewli.info/projects</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://andrew.info/experience</loc>
+    <loc>https://andrewli.info/experience</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://andrew.info/research</loc>
+    <loc>https://andrewli.info/research</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://andrew.info/resume</loc>
+    <loc>https://andrewli.info/resume</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://andrew.info/contact</loc>
+    <loc>https://andrewli.info/contact</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://andrew.info/projects/john-stockbot</loc>
+    <loc>https://andrewli.info/projects/john-stockbot</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://andrew.info/projects/printer-upgrades</loc>
+    <loc>https://andrewli.info/projects/printer-upgrades</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://andrew.info/projects/bedframe-holder</loc>
+    <loc>https://andrewli.info/projects/bedframe-holder</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://andrew.info/projects/stair-bot</loc>
+    <loc>https://andrewli.info/projects/stair-bot</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://andrew.info/projects/vex-gui</loc>
+    <loc>https://andrewli.info/projects/vex-gui</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>

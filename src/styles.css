@@ -35,11 +35,11 @@ body {
   --surface:          #14171c;
   --surface-2:        #1c2027;
   --surface-3:        #252a33;
-  --border:           #232733;
-  --border-strong:    #353a47;
+  --border:           #2b303d;
+  --border-strong:    #454b5a;
   --text:             #ecedef;
-  --text-secondary:   #a4aab4;
-  --text-tertiary:    #6b7280;
+  --text-secondary:   #b4bac4;
+  --text-tertiary:    #8a92a0; /* >= 4.5:1 on every surface */
   --accent:           #d8a93a;
   --accent-soft:      rgba(216, 169, 58, 0.10);
   --accent-strong:    #efbe48;
@@ -102,15 +102,15 @@ body {
   --surface:          #fffdf6;
   --surface-2:        #efece4;
   --surface-3:        #e4e0d2;
-  --border:           #ddd7c5;
-  --border-strong:    #c5beaa;
+  --border:           #d3ccb8;
+  --border-strong:    #b3ab94;
   --text:             #1d1f23;
-  --text-secondary:   #555960;
-  --text-tertiary:    #8a8a8a;
+  --text-secondary:   #484c53;
+  --text-tertiary:    #636361; /* >= 4.5:1 on every surface */
   --accent:           #7a560e;
   --accent-soft:      rgba(122, 86, 14, 0.10);
   --accent-strong:    #8c6210;
-  --success:          #3a8a5a;
+  --success:          #2c7046;
   --warning:          #b76b1c;
   --photo-filter:     saturate(0.95) contrast(1.0);
   --hero-video-filter: saturate(0.6) brightness(1.05) contrast(0.85);
@@ -298,8 +298,9 @@ body {
   transition: filter 0.3s;
 }
 
-/* Backdrop video — same source, scaled to cover and blurred, so the side
-   regions look like a soft halo of the video itself rather than flat bars. */
+/* Backdrop video — small pre-blurred, pre-dimmed encode scaled to cover, so
+   the side regions look like a soft halo of the video itself rather than
+   flat bars. The effects are in the file, not a CSS filter. */
 .hero-video-bg {
   position: absolute;
   inset: 0;
@@ -307,9 +308,6 @@ body {
   height: 100%;
   object-fit: cover;
   z-index: -3;
-  filter: blur(28px) saturate(0.6) brightness(0.55);
-  transform: scale(1.08); /* hide blur's transparent edge artifact */
-  transition: filter 0.3s;
 }
 
 /* Scrim — vignette + bottom-fade so the section below the hero blends in */
@@ -427,6 +425,14 @@ body {
   color: var(--accent);
 }
 
+/* Row of in-page jump buttons (e.g. Research intro). */
+.jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
 .cta .arrow {
   font-family: var(--serif);
   margin-left: 2px;
@@ -434,6 +440,7 @@ body {
 }
 
 .cta:hover .arrow { transform: translateX(3px); }
+.jump-links .cta:hover .arrow { transform: translateY(3px); }
 
 /* === About === */
 .about-top {
@@ -640,6 +647,361 @@ body {
    feel crammed against the surrounding paragraphs / lists. */
 section > .image-grid {
   margin: var(--space-7) 0;
+}
+
+/* === Slideshow (one slide at a time, manual controls) === */
+.slideshow { margin: 0; }
+
+.slideshow-stage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  cursor: zoom-in;
+}
+
+.slideshow-stage img,
+.slideshow-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: var(--photo-filter);
+}
+
+.slideshow-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.slideshow-bar figcaption {
+  grid-column: 2; /* stays centered when a lone slide has no arrows */
+  /* Two caption lines + the counter, so slides don't shift the page. */
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.slideshow-count { color: var(--text-tertiary); }
+
+.slideshow-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.slideshow-nav:hover { color: var(--accent); border-color: var(--accent); }
+
+.slideshow-nav svg { width: 18px; height: 18px; }
+
+/* Small horizontal jump cards under the Research title. */
+.lab-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-7);
+}
+
+.lab-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.lab-card-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.lab-card-meta {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.lab-card .arrow {
+  color: var(--text-tertiary);
+  transition: color 0.15s, transform 0.15s;
+}
+
+.lab-card:hover { border-color: var(--accent); }
+.lab-card:hover .arrow { color: var(--accent); transform: translateY(3px); }
+
+@media (max-width: 640px) {
+  .lab-cards { grid-template-columns: 1fr; margin-bottom: var(--space-6); }
+}
+
+/* A run of topics, each with its text directly above its slideshow. */
+.stacked-topics {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.subsection.stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.subsection.stacked .jump-links { margin: var(--space-4) 0; }
+
+/* === WareVerse 3D object gallery ===
+   The stage behind the objects is light in both themes: several objects
+   are black, and the viewer's grid lines are drawn for a light floor. */
+.object-gallery,
+.object-viewer { --object-stage: #efeeea; }
+
+.object-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.object-filters button {
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: 13px/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.object-filters button + button { border-left: 1px solid var(--border-strong); }
+.object-filters button:hover { color: var(--text); background: var(--surface-2); }
+.object-filters button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.object-filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.object-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.object-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.object-card:hover { border-color: var(--accent); }
+.object-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.object-card-thumb { background: var(--object-stage); aspect-ratio: 4 / 3; }
+.object-card-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.object-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.object-card-name { font-size: 15px; font-weight: 700; }
+.object-card-mass { font-size: 12px; color: var(--text-tertiary); white-space: nowrap; }
+.object-card-meta { padding: 2px var(--space-3) 0; font-size: 13px; color: var(--text-tertiary); }
+.object-card-open { margin-top: auto; padding: var(--space-2) var(--space-3) 0; font-size: 13px; color: var(--accent); }
+
+.object-viewer {
+  width: min(1240px, 96vw);
+  height: min(820px, 92vh);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.object-viewer::backdrop { background: rgba(0, 0, 0, 0.8); }
+
+.object-viewer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  height: 100%;
+}
+
+.object-viewer-stage { position: relative; min-height: 0; background: var(--object-stage); }
+.object-viewer-canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.object-viewer-canvas:active { cursor: grabbing; }
+.object-viewer-canvas canvas { display: block; }
+
+.object-viewer .object-viewer-status,
+.object-viewer .object-viewer-hint,
+.object-viewer-nav > span { color: #55595f; font-size: 13px; }
+
+.object-viewer-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.object-viewer-modes { position: absolute; top: 14px; left: 14px; margin: 0; }
+.object-viewer-hint { position: absolute; right: 16px; bottom: 20px; pointer-events: none; }
+
+.object-viewer-nav {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.object-viewer-nav > span { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.object-viewer .slideshow-nav { background: var(--surface); }
+
+.object-btn {
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: 13px/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.object-btn:hover { border-color: var(--accent); color: var(--accent); }
+.object-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+
+.object-viewer-panel {
+  padding: 0 var(--space-5) var(--space-5);
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+}
+
+/* Sticky, so the close button stays in view (the panel is short on phones). */
+.object-viewer-head { position: sticky; top: 0; z-index: 1; padding: var(--space-4) 0 var(--space-3); background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.object-viewer-head h2 { font: 500 24px/1.2 var(--serif); }
+.object-viewer-panel h3 { margin: var(--space-5) 0 var(--space-3); font: 700 14px/1.2 var(--sans); }
+.object-viewer .object-viewer-panel p { font-size: 13px; color: var(--text-tertiary); }
+.object-viewer-panel video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); object-fit: cover; }
+
+.object-specs { font-size: 14px; }
+.object-specs > div { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--border); }
+.object-specs dt { color: var(--text-tertiary); }
+.object-specs dd { font-variant-numeric: tabular-nums; }
+
+.object-joint-tools { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.object-joint-tools label { margin-left: auto; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.object-joint-tools input { accent-color: var(--accent); vertical-align: -1px; }
+
+.object-joint { padding: var(--space-2) 10px; margin: 0 -10px; border-radius: var(--radius); }
+.object-joint:hover { background: var(--surface-2); }
+.object-joint > div { display: flex; justify-content: space-between; gap: var(--space-2); font-size: 14px; }
+.object-joint output { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.object-joint input { display: block; width: 100%; margin-top: 6px; accent-color: var(--accent); }
+
+.object-photos { position: relative; aspect-ratio: 1024 / 829; border-radius: var(--radius); overflow: hidden; background: var(--surface-3); }
+.object-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.object-photos button,
+.object-photos span {
+  position: absolute;
+  border: 0;
+  background: rgba(18, 19, 22, 0.7);
+  color: #fff;
+}
+
+.object-photos button {
+  top: calc(50% - 16px);
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.object-photos button + button { left: auto; right: 8px; }
+.object-photos button:hover { background: #000; }
+.object-photos svg { width: 16px; height: 16px; }
+.object-photos span { right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .object-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .object-viewer { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  .object-viewer-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(260px, 52%) minmax(0, 1fr); }
+  .object-viewer-panel { border-left: 0; border-top: 1px solid var(--border); }
+  .object-viewer-hint { display: none; }
+}
+
+/* Two topics side by side. The slideshows sit at the bottom of equal-height
+   columns, so they line up even when the text lengths differ. */
+.topic-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.topic-pair .subsection.stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.topic-pair .slideshow { margin-top: auto; }
+
+@media (max-width: 900px) {
+  .stacked-topics { gap: var(--space-7); }
+  .topic-pair { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .slideshow-stage { aspect-ratio: 4 / 3; }
 }
 
 .image-grid figcaption {
@@ -1541,7 +1903,7 @@ section > .image-grid {
 }
 
 .resume-entry-meta-sep {
-  opacity: 0.55;
+  opacity: 0.75;
 }
 
 .resume-entry-role {
@@ -1777,6 +2139,9 @@ section > .image-grid {
   margin-bottom: var(--space-5);
 }
 .detail-h2.tight   { margin-bottom: var(--space-3); }
+/* In-page jump targets: keep the heading clear of the sticky nav. */
+.detail-h2[id],
+section[id]        { scroll-margin-top: 88px; }
 
 .detail-h3 {
   font-family: var(--serif);

@@ -7,7 +7,7 @@ interface DocMeta {
   description: string;
   /** Path of the current page (e.g. "/about"). Used for canonical + og:url. */
   path: string;
-  /** Optional override for og:image (absolute URL). Falls back to /og-image.png. */
+  /** Optional override for og:image (absolute URL). Falls back to /og-image.jpg. */
   ogImage?: string;
 }
 
@@ -23,7 +23,7 @@ export function useDocMeta({ title, description, path, ogImage }: DocMeta) {
   useEffect(() => {
     const fullTitle = title;
     const canonicalUrl = SITE_ORIGIN + path;
-    const image = ogImage ?? `${SITE_ORIGIN}/og-image.png`;
+    const image = ogImage ?? `${SITE_ORIGIN}/og-image.jpg`;
 
     document.title = fullTitle;
     setMeta('name', 'description', description);

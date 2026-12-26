@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import Lightbox, { type LightboxMedia } from '../components/Lightbox';
 import GalleryGrid from '../components/GalleryGrid';
+import ObjectGallery from '../components/ObjectGallery';
+import Slideshow from '../components/Slideshow';
 import { img } from '../data/media';
 import { useDocMeta } from '../hooks/useDocMeta';
 
-// Media galleries — each array is shared between the clickable thumbnails
-// and the Lightbox so the two stay in sync by index. Images open enlarged;
-// videos open with native controls so the viewer can scrub / pause /
-// fullscreen. aspectRatio overrides the grid's default 4:3 thumbnail so
-// each source renders uncropped.
-const GEOSCAN_MEDIA: LightboxMedia[] = [
+// Media galleries — each array is shared between the on-page thumbnails or
+// slideshow and the Lightbox so the two stay in sync by index. Images open
+// enlarged; videos open with native controls so the viewer can scrub /
+// pause / fullscreen.
+const CAPTURE_MEDIA: LightboxMedia[] = [
   {
     src: '/images/lunar-lab/taobotics_geoscan.webp',
     alt: 'Taobotics GeoScan S1 sensing rig',
@@ -20,7 +21,15 @@ const GEOSCAN_MEDIA: LightboxMedia[] = [
     src: '/videos/lunar-lab/harrison_square_reconstruction.mp4',
     alt: "Rosbag playback in Georgia Tech's Harrison Square Plaza",
     caption: "Rosbag playback in Georgia Tech's Harrison Square Plaza",
-    aspectRatio: '2474 / 1042',
+  },
+];
+
+const TRISPLAT_MEDIA: LightboxMedia[] = [
+  {
+    kind: 'video',
+    src: '/videos/lunar-lab/trisplat_labrandom.mp4',
+    alt: 'TriSplat lab scene reconstruction',
+    caption: 'TriSplat lab scene reconstruction results',
   },
 ];
 
@@ -30,23 +39,11 @@ const PINGS_MEDIA: LightboxMedia[] = [
     src: '/videos/lunar-lab/mesh_street_walkthrough.mp4',
     alt: "PINGS mesh reconstruction along Georgia Tech's Cherry Street",
     caption: "PINGS mesh reconstruction along Georgia Tech's Cherry Street",
-    aspectRatio: '2188 / 1422',
   },
   {
     src: '/images/lunar-lab/street_walkthrough_3dgs.png',
     alt: '3D Gaussian splatting render of a street walkthrough',
     caption: "PINGS 3DGS render along Georgia Tech's Cherry Street",
-    aspectRatio: '993 / 568',
-  },
-];
-
-const TRISPLAT_MEDIA: LightboxMedia[] = [
-  {
-    kind: 'video',
-    src: '/videos/lunar-lab/trisplat_labrandom.mp4',
-    alt: 'TriSplat lab scene reconstruction',
-    caption: 'Lab scene reconstruction results',
-    aspectRatio: '1452 / 896',
   },
 ];
 
@@ -56,14 +53,35 @@ const ASSET_GEN_MEDIA: LightboxMedia[] = [
     src: '/videos/lunar-lab/yolo_sam2_capture.mp4',
     alt: 'YOLO11x-seg + SAM2 running over a capture',
     caption: 'YOLO11x-seg + SAM2 running over a capture',
-    aspectRatio: '1280 / 720',
   },
   {
     kind: 'video',
     src: '/videos/lunar-lab/physxomni_mujoco.mp4',
     alt: 'PhysX-Omni output assets in MuJoCo',
     caption: 'PhysX-Omni output assets dropped into MuJoCo',
-    aspectRatio: '2866 / 998',
+  },
+];
+
+// WareVerse media, copied from the public project site.
+const WAREVERSE_MEDIA: LightboxMedia[] = [
+  {
+    kind: 'video',
+    src: '/videos/wareverse/warehouse_tour.mp4',
+    alt: 'Humanoid robots working inside a reconstructed warehouse',
+    caption: 'Humanoids working inside our reconstructed warehouse (simulation)',
+  },
+  {
+    kind: 'video',
+    src: '/videos/wareverse/humanoid_tasks.mp4',
+    alt: 'Humanoid robots pushing and carrying reconstructed objects',
+    caption: 'Pushing and carrying reconstructed objects (simulation)',
+  },
+];
+
+const WAREVERSE_OBJECT_MEDIA: LightboxMedia[] = [
+  {
+    src: '/images/wareverse/object_pipeline_results.webp',
+    alt: 'Object reconstruction stages for a tilt truck, step ladder, and utility cart',
   },
 ];
 
@@ -73,6 +91,16 @@ const BU_MEDIA: LightboxMedia[] = [
   { src: img('bu_4_dracbs'), alt: 'Deflated SBA',         caption: 'Deflated SBA' },
   { src: img('bu_2_thgieu'), alt: 'Inflated SBA',         caption: 'Inflated SBA' },
 ];
+
+/** Jump cards under the page title; `id` is the section each one scrolls to. */
+const LABS = [
+  { id: 'lunar-lab', name: 'Georgia Tech Lunar Lab', dates: 'Apr 2026 - Present', location: 'Atlanta, GA' },
+  { id: 'boston-university', name: 'BU Morphable Biorobotics Lab', dates: 'Jun - Aug 2022', location: 'Boston, MA' },
+];
+
+/** Smooth-scrolls to a section or heading on this page. */
+const jumpTo = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /**
  * Research page — lab + research-team affiliations, reverse-chronological.
@@ -98,195 +126,232 @@ export default function Research() {
       <div className="container">
         <h1 className="section-title">Research</h1>
 
+        <div className="lab-cards">
+          {LABS.map((lab) => (
+            <button key={lab.id} type="button" className="lab-card" onClick={() => jumpTo(lab.id)}>
+              <span>
+                <span className="lab-card-name">{lab.name}</span>
+                <span className="lab-card-meta">{lab.dates} · {lab.location}</span>
+              </span>
+              <span className="arrow" aria-hidden>↓</span>
+            </button>
+          ))}
+        </div>
+
         {/* === Lunar Lab === */}
         {/* Structured like the Sandia section on Experience: an intro
-            .subsection row, then one row per research effort (PINGS,
-            TriSplat, asset generation), alternating text/media sides,
-            separated by tight dividers. All media renders through
-            GalleryGrid → shared Lightbox: images enlarge, videos open
-            with native scrub controls. */}
+            .subsection row, then "Current Results" (WareVerse), then "Initial
+            Exploration" (each topic's text above its slideshow).
+            All media opens in the shared Lightbox: images enlarge, videos
+            open with native scrub controls. */}
         <section id="lunar-lab">
-          <div className="subsection">
+          <div className="subsection" style={{ gridTemplateColumns: '1fr' }}>
             <div>
               <h2>
-                Georgia Tech Lunar Lab, Warehouse Real2Sim Project{' '}
+                <a
+                  className="text-link"
+                  href="https://sites.gatech.edu/lunarlab/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Georgia Tech Lunar Lab
+                </a>, Warehouse Real2Sim Project{' '}
                 <span className="badge">Active</span>
               </h2>
-              <div className="meta">Research Assistant · Georgia Tech Lunar Lab · PI Lu Gan</div>
-              <p>
-                For a brief introduction to this project, view <strong><a href="https://gtvault-my.sharepoint.com/:p:/r/personal/ali497_gatech_edu/_layouts/15/Doc.aspx?sourcedoc=%7BC995A0CC-1562-4478-8F61-AF17ED0846E4%7D&file=Real2Sim%20Project%20introduction.pptx&action=edit&mobileredirect=true&wdOrigin=APPHOME-WEB.DIRECT%2CAPPHOME-WEB.UNAUTH%2CAPPHOME-WEB.SHELL.SIGNIN%2CAPPHOME-WEB.FILEBROWSER.RECENT&wdPreviousSession=32ac4c15-f481-41d2-8622-f78fb23d9f38&wdPreviousSessionSrc=AppHomeWeb&ct=1787545617400" target='_blank' rel='noopener noreferrer' style={{ textDecoration: 'underline' }}>these slides</a></strong>.
-              </p>
-              <p>
-                Under the guidance of PI Lu Gan and PhD student Lingjun Zhao, I'm
-                researching <strong>large-scale real2sim</strong>: turning a single
-                walkthrough of a large indoor space (ex. a warehouse) into a{' '}
-                <strong>photorealistic, collision-ready digital twin</strong>. Alongside the digital twin, my work aims to
-                automatically generate <strong>physics-aware object assets</strong> that are
-                directly usable in simulation for downstream robot learning tasks such as manipulation. 
-                For this project, we will also open-source our work and results to the 3D reconstruction community,
-                as opposed to many 3D reconstruction companies that close-source their methodology. 
-              </p>
-              <p>
-                Starting from our GeoScan S1, I recorded rosbags using the device's
-                Livox Mid-360 LiDAR + IMU, two ~140° fisheye cameras,
-                and RealSense camera in a single pass through various scenes. Camera poses are currently calculated from our FAST-LIVO2 odometry
-                component, which I adapted to the GeoScan's fisheye + RealSense
-                setup; a labmate is building out the full SLAM backend that will
-                eventually add loop closure on top.
-              </p>
-            </div>
-            <GalleryGrid
-              media={GEOSCAN_MEDIA}
-              onOpen={openGallery(GEOSCAN_MEDIA)}
-              variant="cols-1 contain"
-            />
-          </div>
-
-          <hr className="divider divider-tight" />
-
-          {/* --- PINGS scene reconstruction --- */}
-          <div className="subsection reverse">
-            <GalleryGrid
-              media={PINGS_MEDIA}
-              onOpen={openGallery(PINGS_MEDIA)}
-              variant="cols-1"
-            />
-            <div>
-              <div className="detail-h3">Neural mapping with PINGS</div>
-              <p>
-                <a
-                  className="text-link"
-                  href="https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/pan2025rss.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  PINGS
-                </a>{' '}
-                is a point-based implicit neural map that unifies{' '}
-                <strong>3D Gaussian splatting</strong> with a{' '}
-                <strong>SDF</strong> in an implicit neural map: splats provide the
-                photorealistic rendering while the SDF provides a meshable
-                surface. I'm currently using this work as the project's mapper, and I have been
-                working towards optimizing the system to work directly with our collected rosbags. So far, I've completed the following:
-              </p>
-              <ul>
-                <li>
-                  Built the <strong>GeoScan rosbag → PINGS data pipeline</strong>, including
-                  rosbag conversion into KITTI-style sequences and a custom multi-camera dataloader.
-                </li>
-                <li>
-                  Ran ~30 systematic ablations over reconstruction parameters such as 
-                  neural voxel size, eikonal loss weight, SDF iterations, and
-                  splatting settings. These were run locally on my lab's L40S compute as well as on H100 GPUs on
-                  Georgia Tech's PACE HPC cluster.
-                </li>
-                <li>
-                  Results so far: <strong>+14% fine-detail surface coverage</strong>,
-                  novel-view <strong>PSNR increased ~7%</strong>, and{' '}
-                  <strong>SSIM 0.71 → 0.75</strong> over the starting configuration.
-                </li>
-              </ul>
+              <div className="meta">Research Assistant · Georgia Tech Lunar Lab</div>
+             
+              <div className="jump-links">
+                <button type="button" className="cta outline" onClick={() => jumpTo('current-results')}>
+                  Current Results <span className="arrow">↓</span>
+                </button>
+                <button type="button" className="cta outline" onClick={() => jumpTo('initial-exploration')}>
+                  Initial Exploration <span className="arrow">↓</span>
+                </button>
+              </div>
             </div>
           </div>
 
           <hr className="divider divider-tight" />
 
-          {/* --- TriSplat feed-forward reconstruction --- */}
-          <div className="subsection">
-            <div>
-              <div className="detail-h3">Feed-forward reconstruction with TriSplat</div>
-              <p>
-                <a
-                  className="text-link"
-                  href="https://arxiv.org/pdf/2605.26115"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  TriSplat
-                </a>{' '}
-                is a <strong>feed-forward, sim-ready reconstruction
-                model</strong>: given up to ~24 RGB images, it creates a realistic triangle mesh scene in a single forward pass. It was the
-                first reconstruction approach I evaluated for the project.
-              </p>
-              <ul>
+          <h3 id="current-results" className="detail-h2">Current Results</h3>
 
-                <li>
-                  Built an <strong>interactive frame picker</strong> after finding
-                  that hand-selected input frames consistently beat evenly-spaced
-                  sampling.
-                </li>
-                <li>
-                  Compared the <strong>dl3dv- and RealEstate10K-trained
-                  checkpoints</strong> head-to-head on identical scenes.
-                </li>
-                <li>
-                  Results were not good enough to be used for large-scale reconstruction, especially considering no LiDAR input is used. 
-                  Although TriSplat won't be used in our project moving forward, its results are worth noting.
-                </li>
-              </ul>
-            </div>
-            <GalleryGrid
-              media={TRISPLAT_MEDIA}
-              onOpen={openGallery(TRISPLAT_MEDIA)}
-              variant="cols-1"
-            />
-          </div>
-
-          <hr className="divider divider-tight" />
-
-          {/* --- YOLO + SAM2 + PhysX-Omni asset generation --- */}
-          <div className="subsection reverse">
-            <GalleryGrid
-              media={ASSET_GEN_MEDIA}
-              onOpen={openGallery(ASSET_GEN_MEDIA)}
-              variant="cols-1"
-            />
-            <div>
-              <div className="detail-h3">Physics-aware assets with YOLO11x + SAM2 + PhysX-Omni</div>
-              <p>
-                In addition to the reconstructed scene, we want to generate  <strong>articulated, physics-aware
-                assets</strong> for robots to interact with. With existing frameworks, one has to manually find or create assets to import online. 
-                In our work, we are automating this task from the same single-pass rosbag data that our 3D reconstruction is based on. 
-                I am currently experimenting with different methodologies towards this goal.
-              </p>
-              <ul>
-                <li>
-                  <strong>YOLO11x-seg</strong> detects and tracks object instances
-                  across the camera streams, then a best-view scorer picks each object's
-                  sharpest and most confident frame. From that frame, <strong>SAM2</strong> segments a clean crop of
-                  it.
-                </li>
-                <li>
-                  The SAM2 crops are fed into {' '}
+          <div className="stacked-topics">
+            {/* --- WareVerse overview --- */}
+            <div className="subsection stacked">
+              <div>
+                <div className="detail-h3">
+                  WareVerse: From Seeing to Interacting via Digital Twin Refinement for Warehouse Humanoids{' '}
+                  <span className="badge">Under review</span>
+                </div>
+                <p>
+                  I worked on WareVerse with PhD student{' '}
                   <a
                     className="text-link"
-                    href="https://arxiv.org/abs/2605.21572"
+                    href="https://junshao0104.github.io/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    PhysX-Omni
-                  </a>, which generates a complete
-                  sim-ready asset, including URDF/MJCF, mesh, textures, and
-                  physical properties (Young's modulus, density) from only an image.
-                </li>
-                <li>
-                  Future investigations include integration of Meta's
-                  <a className="text-link" href="https://github.com/facebookresearch/sam-3d-objects" target="_blank" rel="noopener noreferrer"> SAM3D Objects </a> 
-                  as well as <a className="text-link" href="https://arxiv.org/abs/2603.14010" target="_blank" rel="noopener noreferrer"> URDF-Anything+</a>.
-                  </li>
-              </ul>
+                    Lingjun Zhao
+                  </a>,{' '}
+                  <a
+                    className="text-link"
+                    href="https://scholar.google.com/citations?user=iyo0PJ4AAAAJ&hl=en"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Yanwei Du
+                  </a>, and PI{' '}
+                  <a
+                    className="text-link"
+                    href="https://ganlumomo.github.io/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Lu Gan
+                  </a>.
+                </p>
+                <p>
+                  WareVerse is a <strong>real2sim2real framework</strong> that builds digital twins of real warehouses for
+                  humanoid robots. It works in three stages: reconstructing the warehouse scene, reconstructing the objects
+                  inside it, and refining the physics (ex. mass and friction values) of the robot and objects from a few interactions.
+                </p>
+                <p>
+                  My main work on this project was on <strong>stage 2 (object reconstruction)</strong> and
+                  the <strong>project website</strong>. The paper is currently under review.
+                </p>
+                <div className="jump-links">
+                  <a
+                    className="cta outline"
+                    href="https://lunarlab-gatech.github.io/WareVerse/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Project website <span aria-hidden>↗</span>
+                  </a>
+                </div>
+              </div>
+              <Slideshow media={WAREVERSE_MEDIA} onOpen={openGallery(WAREVERSE_MEDIA)} label="WareVerse overview" />
+            </div>
+
+            {/* --- WareVerse stage 2 --- */}
+            <div className="subsection stacked">
+              <div>
+                <div className="detail-h3">Stage 2: Object reconstruction</div>
+                <p>
+                  Stage 2 automatically turns scanned objects into <strong>simulation-ready assets</strong> that can be used for robotic manipulation training tasks. In addition to being photorealistic and geometrically grounded by LiDAR point clouds, this system also automatically creates articulable joints. 
+                  To generate an object, we first segment it in the camera images, and <a className="text-link" href="https://github.com/devinli123/MV-SAM3D" target="_blank" rel="noopener noreferrer">MV-SAM3D</a> then generates an initial textured mesh. Then, the size of the object is scaled using LiDAR point cloud measurements. Next, a <strong>VLM agent</strong> agentically refines the mesh in Blender supervised against
+                  LiDAR and RGB camera data, and adds working joints to articulated objects. Finally, <a className="text-link" href="https://research.nvidia.com/labs/sil/projects/vomp/" target="_blank" rel="noopener noreferrer">VoMP</a> and a VLM estimate
+                  physical properties such as mass and friction.
+                </p>
+              </div>
+              <Slideshow media={WAREVERSE_OBJECT_MEDIA} onOpen={openGallery(WAREVERSE_OBJECT_MEDIA)} label="WareVerse object reconstruction" />
+            </div>
+
+            {/* --- WareVerse 3D gallery --- */}
+            <div className="subsection stacked">
+              <div>
+                <div className="detail-h3">3D object gallery</div>
+                <p>
+                  These are the 14 objects we reconstructed. Select one to view it in 3D, move its joints, and see its input
+                  photos and a simulation clip. Mass and friction are initial estimates, before interaction refinement.
+                </p>
+              </div>
+              <ObjectGallery />
             </div>
           </div>
 
           <hr className="divider divider-tight" />
 
-          {/* --- Work-in-progress closer --- */}
-          <div>
-            <div className="detail-h3">Next steps: work in progress!</div>
-            <p className="detail-lede">
-              Right now, I'm working on optimizing the individual methods above. Afterwards, the goal is to
-              tie all of the methods together to create one complete pipeline! We hope to publish our work in the near future, around the end of 2026.
-            </p>
+          <h3 id="initial-exploration" className="detail-h2">Initial Exploration</h3>
+          <p className="detail-lede">
+            My initial work began with exploring suitable 3D reconstruction methods for large
+            environments utilizing LiDAR point clouds and RGB camera streams as input, as well as
+            creating a prototype for the object reconstruction pipeline.
+          </p>
+
+          {/* One continuous write-up: each topic's text sits directly
+              above its own media. */}
+          <div className="stacked-topics">
+            {/* --- GeoScan data capture --- */}
+            <div className="subsection stacked">
+              <div>
+                <p>
+                  For rosbag data collection, I used a handheld scanner with a LiDAR sensor, two fisheye RGB cameras, and an IMU in various real-world environments.
+                  Camera poses were calculated using FAST-LIVO2 odometry.
+                </p>
+              </div>
+              <Slideshow media={CAPTURE_MEDIA} onOpen={openGallery(CAPTURE_MEDIA)} label="Data capture" />
+            </div>
+
+            {/* The two reconstruction methods sit side by side. */}
+            <div className="topic-pair">
+              {/* --- TriSplat feed-forward reconstruction --- */}
+              <div className="subsection stacked">
+                <div>
+                  <div className="detail-h3">Feed-forward reconstruction: TriSplat</div>
+                  <p>
+                    To begin, I experimented with{' '}
+                    <a
+                      className="text-link"
+                      href="https://arxiv.org/pdf/2605.26115"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      TriSplat
+                    </a>,
+                  a <strong>feed-forward reconstruction
+                    model</strong> that can recreate a realistic triangle mesh scene in a single forward pass using only RGB images. However, results were not good enough to be used for large-scale reconstruction, especially considering no LiDAR input is used. 
+
+                  </p>
+                </div>
+                <Slideshow media={TRISPLAT_MEDIA} onOpen={openGallery(TRISPLAT_MEDIA)} label="TriSplat reconstruction" />
+              </div>
+
+              {/* --- PINGS scene reconstruction --- */}
+              <div className="subsection stacked">
+                <div>
+                  <div className="detail-h3">Neural mapping with PINGS</div>
+                  <p>
+                    <a
+                      className="text-link"
+                      href="https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/pan2025rss.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      PINGS
+                    </a>{' '}
+                    is a point-based implicit neural map that uses {' '}
+                    <strong>3D Gaussian splatting</strong> and {' '}
+                    <strong>SDFs</strong> to supervise each other to improve performance. To test this, I built the <strong>rosbag to PINGS data pipeline</strong>, including
+                      rosbag conversion into KITTI-style sequences and a custom dataloader.
+                  </p>
+                </div>
+                <Slideshow media={PINGS_MEDIA} onOpen={openGallery(PINGS_MEDIA)} label="PINGS neural mapping" />
+              </div>
+            </div>
+
+            {/* --- YOLO + SAM2 + PhysX-Omni asset generation --- */}
+            <div className="subsection stacked">
+              <div>
+                <div className="detail-h3">Physics-aware object reconstruction with YOLO11x + SAM2 + PhysX-Omni</div>
+                <p>
+                  For object reconstruction, my first approach was to use <strong>YOLO11x-seg</strong> to detect and track object instances, then pick each object's
+                    most confident frame from those detections. Then, <strong>SAM2</strong> segmented a clean crop of the object, which was fed into {' '}
+                    <a
+                      className="text-link"
+                      href="https://arxiv.org/abs/2605.21572"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      PhysX-Omni
+                    </a>
+                    . PhysX-Omni is able to generate a
+                    sim-ready asset, including URDF/MJCF, mesh, textures, and
+                    physical properties (Young's modulus, density) from a single image. Results were not photorealistic nor geometrically grounded, but proved that a system following these general steps could work.
+                </p>
+              </div>
+              <Slideshow media={ASSET_GEN_MEDIA} onOpen={openGallery(ASSET_GEN_MEDIA)} label="Physics-aware object reconstruction" />
+            </div>
           </div>
         </section>
 

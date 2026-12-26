@@ -100,24 +100,53 @@ export default function Research() {
 
         {/* === Lunar Lab === */}
         {/* Structured like the Sandia section on Experience: an intro
-            .subsection row, then one row per research effort (PINGS,
-            TriSplat, asset generation), alternating text/media sides,
-            separated by tight dividers. All media renders through
+            .subsection row, then an "Initial Exploration" group with one
+            row per effort (GeoScan capture, PINGS, TriSplat, asset
+            generation), alternating text/media sides, separated by tight
+            dividers. All media renders through
             GalleryGrid → shared Lightbox: images enlarge, videos open
             with native scrub controls. */}
         <section id="lunar-lab">
-          <div className="subsection">
+          <div className="subsection" style={{ gridTemplateColumns: '1fr' }}>
             <div>
               <h2>
-                Georgia Tech Lunar Lab, Warehouse Real2Sim Project{' '}
+                <a
+                  className="text-link"
+                  href="https://sites.gatech.edu/lunarlab/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Georgia Tech Lunar Lab
+                </a>, Warehouse Real2Sim Project{' '}
                 <span className="badge">Active</span>
               </h2>
               <div className="meta">Research Assistant · Georgia Tech Lunar Lab · PI Lu Gan</div>
               <p>
-                For a brief introduction to this project, view <strong><a href="https://gtvault-my.sharepoint.com/:p:/r/personal/ali497_gatech_edu/_layouts/15/Doc.aspx?sourcedoc=%7BC995A0CC-1562-4478-8F61-AF17ED0846E4%7D&file=Real2Sim%20Project%20introduction.pptx&action=edit&mobileredirect=true&wdOrigin=APPHOME-WEB.DIRECT%2CAPPHOME-WEB.UNAUTH%2CAPPHOME-WEB.SHELL.SIGNIN%2CAPPHOME-WEB.FILEBROWSER.RECENT&wdPreviousSession=32ac4c15-f481-41d2-8622-f78fb23d9f38&wdPreviousSessionSrc=AppHomeWeb&ct=1787545617400" target='_blank' rel='noopener noreferrer' style={{ textDecoration: 'underline' }}>these slides</a></strong>.
-              </p>
-              <p>
-                Under the guidance of PI Lu Gan and PhD student Lingjun Zhao, I'm
+                Under the guidance of PhD student{' '}
+                <a
+                  className="text-link"
+                  href="https://junshao0104.github.io/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Lingjun Zhao
+                </a>,{' '}
+                <a
+                  className="text-link"
+                  href="https://scholar.google.com/citations?user=iyo0PJ4AAAAJ&hl=en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Yanwei Du
+                </a>, and PI{' '}
+                <a
+                  className="text-link"
+                  href="https://ganlumomo.github.io/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Lu Gan
+                </a>, I'm
                 researching <strong>large-scale real2sim</strong>: turning a single
                 walkthrough of a large indoor space (ex. a warehouse) into a{' '}
                 <strong>photorealistic, collision-ready digital twin</strong>. Alongside the digital twin, my work aims to
@@ -126,6 +155,16 @@ export default function Research() {
                 For this project, we will also open-source our work and results to the 3D reconstruction community,
                 as opposed to many 3D reconstruction companies that close-source their methodology. 
               </p>
+            </div>
+          </div>
+
+          <hr className="divider divider-tight" />
+
+          <h3 id="initial-exploration" className="detail-h2">Initial Exploration</h3>
+
+          {/* --- GeoScan data capture --- */}
+          <div className="subsection">
+            <div>
               <p>
                 Starting from our GeoScan S1, I recorded rosbags using the device's
                 Livox Mid-360 LiDAR + IMU, two ~140° fisheye cameras,

@@ -21,12 +21,13 @@ export default function Home({ onProjects, onAbout, onNavToSection }: HomeProps)
   return (
     <div className="hero">
       {/* Blurred copy fills the hero area so the side bars look like a soft
-          extension of the video instead of flat letterboxing. The 28px blur
-          hides all detail, so this uses a tiny 320px-wide encode. */}
+          extension of the video instead of flat letterboxing. The blur and
+          dimming are baked into this tiny 320px-wide encode (no CSS
+          filter), so it looks the same in every browser. */}
       <video
         className="hero-video-bg"
         src="/videos/home/landing_page_video_bg.mp4"
-        poster="/videos/home/landing_page_poster.jpg"
+        poster="/videos/home/landing_page_poster_bg.jpg"
         autoPlay
         loop
         muted

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE_ORIGIN = 'https://andrew.info';
+const SITE_ORIGIN = 'https://andrewli.info';
 
 interface DocMeta {
   title: string;

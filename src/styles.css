@@ -1139,7 +1139,8 @@ section > .image-grid {
   margin-bottom: var(--space-4);
 }
 
-.project-card img {
+.project-card img,
+.project-card video {
   width: 100%;
   aspect-ratio: 4 / 2.5;
   /* contain (not cover) so portrait shots aren't aggressively cropped —

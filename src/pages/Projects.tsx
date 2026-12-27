@@ -33,7 +33,7 @@ function ProjectsGrid({ setSelectedId }: { setSelectedId: (id: string | null) =>
   useDocMeta({
     title: 'Projects: Andrew Li',
     description:
-      'Robotics and software projects by Andrew Li: basketball rebounding robot, 3D printer upgrades, stair-climbing robot, telemetry GUI.',
+      'Robotics and software projects by Andrew Li: basketball rebounding robot, human-robot trust study, 3D printer upgrades, stair-climbing robot, telemetry GUI.',
     path: '/projects',
   });
 
@@ -87,9 +87,21 @@ function ProjectGrid({ title, items, onSelect }: GridProps) {
             </div>
             <div className="project-card-date">{p.date}</div>
             <p className="project-card-desc">{p.description}</p>
-            {p.image
-              ? <img src={img(p.image)} alt={p.title} />
-              : <div className="project-card-placeholder">Build in progress</div>
+            {p.video
+              ? (
+                <video
+                  src={p.video}
+                  poster={p.image && img(p.image)}
+                  aria-label={p.title}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                />
+              )
+              : p.image
+                ? <img src={img(p.image)} alt={p.title} />
+                : <div className="project-card-placeholder">Build in progress</div>
             }
             {p.tags && p.tags.length > 0 && (
               <div className="tags">

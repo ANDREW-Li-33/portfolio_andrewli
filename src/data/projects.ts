@@ -6,10 +6,21 @@ export const PROJECTS: ProjectCard[] = [
     title: 'Basketball Rebounding Robot',
     description:
       'Wheeled robot that catches missed shots mid-air, and fires it back to the user.',
-    image: '/images/john-stockbot/bot_image_1.png',
+    image: '/images/john-stockbot/card_poster.jpg',
+    video: '/videos/john-stockbot/card.mp4',
     date: 'Sep 2025 → present',
     inProgress: true,
     tags: ['Teensy 4.1', 'BLDC + CAN', 'Fusion 360', 'ROS2'],
+  },
+  {
+    id: 'robot-trust-study',
+    title: 'Human-Robot Trust Study',
+    description:
+      'An HRI study on how a delivery robot\'s explanations affect trust under correct and incorrect behavior',
+    image: '/images/robot-trust-study/card_poster.jpg',
+    video: '/videos/robot-trust-study/card.mp4',
+    date: 'Dec 2026',
+    tags: ['MuJoCo', 'Python', 'User study', 'ANOVA'],
   },
 ];
 

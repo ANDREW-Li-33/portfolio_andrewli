@@ -7,6 +7,7 @@ import { useDocMeta } from '../hooks/useDocMeta';
 // only sees them after clicking a card, and the parent header / back
 // link / title render immediately while the body chunk streams in.
 const JohnStockbotDetail    = lazy(() => import('./details/JohnStockbotDetail'));
+const RobotTrustStudyDetail = lazy(() => import('./details/RobotTrustStudyDetail'));
 const StairBotDetail        = lazy(() => import('./details/StairBotDetail'));
 const PrinterUpgradesDetail = lazy(() => import('./details/PrinterUpgradesDetail'));
 const BedframeHolderDetail  = lazy(() => import('./details/BedframeHolderDetail'));
@@ -34,6 +35,7 @@ interface Props {
 // bundle.
 const DETAILS: Record<string, ComponentType> = {
   'john-stockbot':     JohnStockbotDetail,
+  'robot-trust-study': RobotTrustStudyDetail,
   'stair-bot':         StairBotDetail,
   'printer-upgrades':  PrinterUpgradesDetail,
   'bedframe-holder':   BedframeHolderDetail,
